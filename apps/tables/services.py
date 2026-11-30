@@ -165,9 +165,7 @@ def create_reservation(
 @transaction.atomic
 def transition_reservation(*, reservation_id: int, target_status: str) -> Reservation:
     reservation = (
-        Reservation.objects.select_for_update()
-        .select_related("table")
-        .get(pk=reservation_id)
+        Reservation.objects.select_for_update().select_related("table").get(pk=reservation_id)
     )
     allowed = RESERVATION_TRANSITIONS.get(reservation.status, set())
     if target_status not in allowed:
