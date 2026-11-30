@@ -1,0 +1,13 @@
+.venv
+venv
+__pycache__
+*.pyc
+.git
+.env
+.env.*
+db.sqlite3
+.pytest_cache
+.ruff_cache
+.coverage
+htmlcov
+docs/screenshots
