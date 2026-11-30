@@ -1,0 +1,145 @@
+{
+  "info": {
+    "name": "CodeAlpha Restaurant Management API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Postman collection for CodeAlpha Backend Task 3: Restaurant Management System."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000" },
+    { "key": "accessToken", "value": "" },
+    { "key": "menuItemId", "value": "5" },
+    { "key": "inventoryId", "value": "18" },
+    { "key": "reservationId", "value": "1" },
+    { "key": "orderId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/health/" }
+    },
+    {
+      "name": "Login as Manager (JWT)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"manager@codealpha.local\",\n  \"password\": \"DemoPassword123!\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login/"
+      }
+    },
+    {
+      "name": "Browse Available Menu",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/menu/?available=true" }
+    },
+    {
+      "name": "Create Menu Item with Recipe (Manager)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Focaccia Rosemary\",\n  \"category\": 1,\n  \"description\": \"Oven-baked rosemary olive oil focaccia.\",\n  \"price\": \"9.00\",\n  \"prep_time_minutes\": 12,\n  \"recipe_ingredients\": [\n    { \"inventory_item\": 1, \"quantity_required\": \"180.000\" },\n    { \"inventory_item\": 10, \"quantity_required\": \"20.000\" }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/api/menu/"
+      }
+    },
+    {
+      "name": "List Low-Stock Inventory",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/inventory/?low_stock=true"
+      }
+    },
+    {
+      "name": "Restock Inventory Item",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"quantity\": \"500.000\",\n  \"note\": \"Morning supplier delivery\"\n}"
+        },
+        "url": "{{baseUrl}}/api/inventory/{{inventoryId}}/restock/"
+      }
+    },
+    {
+      "name": "Check Table Availability",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/tables/availability/?datetime=2027-01-15T19:00:00Z&party_size=4&duration=90"
+      }
+    },
+    {
+      "name": "Book Reservation (Auto-Assign Smallest Table)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer_name\": \"Jordan Lee\",\n  \"customer_phone\": \"+15550144\",\n  \"party_size\": 4,\n  \"reserved_for\": \"2027-01-15T19:00:00Z\",\n  \"duration_minutes\": 90\n}"
+        },
+        "url": "{{baseUrl}}/api/reservations/"
+      }
+    },
+    {
+      "name": "Place Order",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"order_type\": \"dine_in\",\n  \"table\": 3,\n  \"items\": [\n    { \"menu_item\": {{menuItemId}}, \"quantity\": 2, \"notes\": \"Well done crust\" }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/api/orders/"
+      }
+    },
+    {
+      "name": "Advance Order Status",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"preparing\"\n}" },
+        "url": "{{baseUrl}}/api/orders/{{orderId}}/status/"
+      }
+    },
+    {
+      "name": "Cancel Order & Restore Stock",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/orders/{{orderId}}/cancel/"
+      }
+    },
+    {
+      "name": "Daily Sales Report",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/reports/daily-sales/"
+      }
+    },
+    {
+      "name": "Low Stock & Open Alerts Report",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/reports/low-stock/"
+      }
+    }
+  ]
+}
